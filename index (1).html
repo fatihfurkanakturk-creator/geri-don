@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<!-- 1) Bu satır tarayıcıya "bu bir HTML sayfası" der. Her sayfa bununla başlar. -->
+<html lang="tr">
+
+<head>
+  <!-- 2) HEAD: Sayfanın görünmeyen ayarları burada durur. -->
+  <meta charset="UTF-8">
+  <!-- Türkçe karakterlerin (ş, ğ, ı) doğru görünmesini sağlar. -->
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Sayfanın telefonda küçülmeden, ekrana tam oturmasını sağlar. -->
+
+  <title>Geri Dön</title>
+  <!-- Tarayıcı sekmesinde görünen isim. -->
+
+  <style>
+    /* 3) CSS: Sayfanın GÖRÜNÜŞÜ. Renk, yazı tipi, boşluklar burada ayarlanır. */
+
+    body {
+      font-family: system-ui, sans-serif;  /* Bilgisayarın kendi yazı tipini kullan */
+      background: #f4f1ea;                  /* Arka plan rengi (açık bej) */
+      color: #222;                          /* Yazı rengi (koyu gri) */
+      max-width: 420px;                     /* Telefon genişliğinde kalsın */
+      margin: 40px auto;                    /* Ortala */
+      padding: 0 20px;
+    }
+
+    h1 { font-size: 32px; margin-bottom: 4px; }
+    .alt-baslik { color: #777; margin-top: 0; }
+
+    .gun {
+      background: white;
+      border-radius: 12px;      /* Köşeleri yuvarla */
+      padding: 16px 20px;
+      margin: 12px 0;
+      display: flex;            /* Gün adı solda, buton sağda */
+      justify-content: space-between;
+      align-items: center;
+      font-size: 20px;
+    }
+
+    button {
+      font-size: 16px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      background: #2b6cb0;
+      color: white;
+      cursor: pointer;
+    }
+
+    /* "yapildi" sınıfı eklenince buton yeşile döner (JavaScript ekliyor, aşağıya bak) */
+    button.yapildi { background: #2f855a; }
+
+    .ozet { margin-top: 24px; color: #555; font-size: 16px; }
+  </style>
+</head>
+
+<body>
+  <!-- 4) BODY: Sayfada GÖRDÜĞÜN her şey burada. -->
+
+  <h1>Geri Dön</h1>
+  <!-- id="hafta-yazisi": JavaScript bu yazıyı bulup içine haftanın tarihini yazacak -->
+  <p class="alt-baslik" id="hafta-yazisi">Bu haftanın spor günleri</p>
+
+  <!-- YENİ: data-gun="..." her butona bir kimlik verir.
+       Böylece JavaScript hangi günün işaretlendiğini bilir ve onu kaydeder. -->
+  <div class="gun">
+    <span>Salı</span>
+    <button data-gun="sali" onclick="isaretle(this)">Yaptım</button>
+  </div>
+
+  <div class="gun">
+    <span>Perşembe</span>
+    <button data-gun="persembe" onclick="isaretle(this)">Yaptım</button>
+  </div>
+
+  <p class="ozet" id="ozet"></p>
+
+  <script>
+    // 5) JAVASCRIPT: Sayfanın DAVRANIŞI.
+
+    // ---------------------------------------------------------------
+    // YENİ KAVRAM: localStorage
+    // Tarayıcının içindeki küçük bir defter. Buraya yazdığın bilgi,
+    // sayfayı kapatıp açsan da durur. Ama SADECE o cihazda, o tarayıcıda.
+    // (Telefonda işaretlediğin gün bilgisayarda görünmez. Bunu ileride çözeceğiz.)
+    // ---------------------------------------------------------------
+
+    // Bu haftanın pazartesisini bulur, "2026-12-07" gibi bir metin olarak verir.
+    // Her haftanın kayıtları bu tarihin altında ayrı tutulur; yeni hafta temiz başlar.
+    function haftaninPazartesisi() {
+      const bugun = new Date();
+      const gunNo = (bugun.getDay() + 6) % 7;          // Pazartesi=0 ... Pazar=6
+      const pazartesi = new Date(bugun);
+      pazartesi.setDate(bugun.getDate() - gunNo);
+      const yil = pazartesi.getFullYear();
+      const ay = String(pazartesi.getMonth() + 1).padStart(2, "0");
+      const gun = String(pazartesi.getDate()).padStart(2, "0");
+      return yil + "-" + ay + "-" + gun;
+    }
+
+    const anahtar = "hafta-" + haftaninPazartesisi();   // Defterdeki sayfanın adı
+
+    // Defterden bu haftanın kaydını oku. Kayıt yoksa boş başla: {}
+    function kayitlariOku() {
+      try {
+        return JSON.parse(localStorage.getItem(anahtar)) || {};
+      } catch (hata) {
+        return {};   // Okuma bir sebeple başarısız olursa sayfa yine çalışsın
+      }
+    }
+
+    // Kaydı deftere yaz
+    function kayitlariYaz(kayitlar) {
+      try {
+        localStorage.setItem(anahtar, JSON.stringify(kayitlar));
+      } catch (hata) {
+        // Yazamazsak (ör. gizli sekme) sessizce devam et
+      }
+    }
+
+    // Bir butonu "yapıldı" ya da "yapılmadı" görünümüne getirir
+    function gorunumuAyarla(buton, yapildi) {
+      buton.classList.toggle("yapildi", yapildi);
+      buton.textContent = yapildi ? "✓ Yapıldı" : "Yaptım";
+    }
+
+    // Butona basılınca çalışır
+    function isaretle(buton) {
+      const kayitlar = kayitlariOku();
+      const gun = buton.dataset.gun;          // "sali" ya da "persembe"
+      kayitlar[gun] = !kayitlar[gun];         // Yapıldıysa geri al, yapılmadıysa işaretle
+      kayitlariYaz(kayitlar);
+      gorunumuAyarla(buton, kayitlar[gun]);
+      ozetiGuncelle(kayitlar);
+    }
+
+    // Altta "Bu hafta 1/2" gibi kısa bir özet gösterir
+    function ozetiGuncelle(kayitlar) {
+      const yapilan = Object.values(kayitlar).filter(Boolean).length;
+      document.getElementById("ozet").textContent = "Bu hafta: " + yapilan + " / 2";
+    }
+
+    // Sayfa açılınca: kayıtları oku, butonları ona göre boya
+    const kayitlar = kayitlariOku();
+    document.querySelectorAll("button[data-gun]").forEach(function (buton) {
+      gorunumuAyarla(buton, kayitlar[buton.dataset.gun] === true);
+    });
+    ozetiGuncelle(kayitlar);
+
+    // Haftanın tarihini başlığın altına yaz (ör. "7 Aralık haftası")
+    const aylar = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+                   "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+    const p = haftaninPazartesisi().split("-");
+    document.getElementById("hafta-yazisi").textContent =
+      Number(p[2]) + " " + aylar[Number(p[1]) - 1] + " haftasının spor günleri";
+  </script>
+</body>
+
+</html>
