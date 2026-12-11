@@ -51,41 +51,110 @@
 
     /* "yapildi" sınıfı eklenince buton yeşile döner (JavaScript ekliyor, aşağıya bak) */
     button.yapildi { background: #2f855a; }
+
+    .ozet { margin-top: 24px; color: #555; font-size: 16px; }
   </style>
 </head>
 
 <body>
   <!-- 4) BODY: Sayfada GÖRDÜĞÜN her şey burada. -->
 
-  <!-- ✏️ İLK GÖREVİN: Aşağıdaki başlığı değiştir, kaydet (Ctrl+S) ve tarayıcıyı yenile (F5). -->
   <h1>Geri Dön</h1>
-  <p class="alt-baslik">Bu haftanın spor günleri</p>
+  <!-- id="hafta-yazisi": JavaScript bu yazıyı bulup içine haftanın tarihini yazacak -->
+  <p class="alt-baslik" id="hafta-yazisi">Bu haftanın spor günleri</p>
 
+  <!-- YENİ: data-gun="..." her butona bir kimlik verir.
+       Böylece JavaScript hangi günün işaretlendiğini bilir ve onu kaydeder. -->
   <div class="gun">
     <span>Salı</span>
-    <button onclick="isaretle(this)">Yaptım</button>
+    <button data-gun="sali" onclick="isaretle(this)">Yaptım</button>
   </div>
 
   <div class="gun">
     <span>Perşembe</span>
-    <button onclick="isaretle(this)">Yaptım</button>
+    <button data-gun="persembe" onclick="isaretle(this)">Yaptım</button>
   </div>
 
+  <p class="ozet" id="ozet"></p>
+
   <script>
-    // 5) JAVASCRIPT: Sayfanın DAVRANIŞI. Bir şeye tıklayınca ne olacağını söyler.
+    // 5) JAVASCRIPT: Sayfanın DAVRANIŞI.
 
-    function isaretle(buton) {
-      buton.classList.toggle("yapildi");  // Butona "yapildi" sınıfını ekle ya da kaldır
+    // ---------------------------------------------------------------
+    // YENİ KAVRAM: localStorage
+    // Tarayıcının içindeki küçük bir defter. Buraya yazdığın bilgi,
+    // sayfayı kapatıp açsan da durur. Ama SADECE o cihazda, o tarayıcıda.
+    // (Telefonda işaretlediğin gün bilgisayarda görünmez. Bunu ileride çözeceğiz.)
+    // ---------------------------------------------------------------
 
-      if (buton.classList.contains("yapildi")) {
-        buton.textContent = "✓ Yapıldı";
-      } else {
-        buton.textContent = "Yaptım";
+    // Bu haftanın pazartesisini bulur, "2026-12-07" gibi bir metin olarak verir.
+    // Her haftanın kayıtları bu tarihin altında ayrı tutulur; yeni hafta temiz başlar.
+    function haftaninPazartesisi() {
+      const bugun = new Date();
+      const gunNo = (bugun.getDay() + 6) % 7;          // Pazartesi=0 ... Pazar=6
+      const pazartesi = new Date(bugun);
+      pazartesi.setDate(bugun.getDate() - gunNo);
+      const yil = pazartesi.getFullYear();
+      const ay = String(pazartesi.getMonth() + 1).padStart(2, "0");
+      const gun = String(pazartesi.getDate()).padStart(2, "0");
+      return yil + "-" + ay + "-" + gun;
+    }
+
+    const anahtar = "hafta-" + haftaninPazartesisi();   // Defterdeki sayfanın adı
+
+    // Defterden bu haftanın kaydını oku. Kayıt yoksa boş başla: {}
+    function kayitlariOku() {
+      try {
+        return JSON.parse(localStorage.getItem(anahtar)) || {};
+      } catch (hata) {
+        return {};   // Okuma bir sebeple başarısız olursa sayfa yine çalışsın
       }
     }
 
-    // Not: Şimdilik sayfayı yenileyince işaretler sıfırlanıyor.
-    // Kalıcı hale getirmek Faz 1'in ilk işi olacak.
+    // Kaydı deftere yaz
+    function kayitlariYaz(kayitlar) {
+      try {
+        localStorage.setItem(anahtar, JSON.stringify(kayitlar));
+      } catch (hata) {
+        // Yazamazsak (ör. gizli sekme) sessizce devam et
+      }
+    }
+
+    // Bir butonu "yapıldı" ya da "yapılmadı" görünümüne getirir
+    function gorunumuAyarla(buton, yapildi) {
+      buton.classList.toggle("yapildi", yapildi);
+      buton.textContent = yapildi ? "✓ Yapıldı" : "Yaptım";
+    }
+
+    // Butona basılınca çalışır
+    function isaretle(buton) {
+      const kayitlar = kayitlariOku();
+      const gun = buton.dataset.gun;          // "sali" ya da "persembe"
+      kayitlar[gun] = !kayitlar[gun];         // Yapıldıysa geri al, yapılmadıysa işaretle
+      kayitlariYaz(kayitlar);
+      gorunumuAyarla(buton, kayitlar[gun]);
+      ozetiGuncelle(kayitlar);
+    }
+
+    // Altta "Bu hafta 1/2" gibi kısa bir özet gösterir
+    function ozetiGuncelle(kayitlar) {
+      const yapilan = Object.values(kayitlar).filter(Boolean).length;
+      document.getElementById("ozet").textContent = "Bu hafta: " + yapilan + " / 2";
+    }
+
+    // Sayfa açılınca: kayıtları oku, butonları ona göre boya
+    const kayitlar = kayitlariOku();
+    document.querySelectorAll("button[data-gun]").forEach(function (buton) {
+      gorunumuAyarla(buton, kayitlar[buton.dataset.gun] === true);
+    });
+    ozetiGuncelle(kayitlar);
+
+    // Haftanın tarihini başlığın altına yaz (ör. "7 Aralık haftası")
+    const aylar = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+                   "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+    const p = haftaninPazartesisi().split("-");
+    document.getElementById("hafta-yazisi").textContent =
+      Number(p[2]) + " " + aylar[Number(p[1]) - 1] + " haftasının spor günleri";
   </script>
 </body>
 
