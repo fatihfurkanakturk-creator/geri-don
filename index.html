@@ -4,7 +4,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Geri Dön</title>
+  <title>FFA</title>
+
+  <!-- YENİ: Uygulama kimliği.
+       manifest.json telefona "bu bir uygulama, adı FFA, simgesi bu" der.
+       apple-touch-icon iPhone'un ana ekranda kullandığı simgedir. -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="ikon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#3a2c20">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="FFA">
 
   <style>
     /* ---------- GÖRÜNÜŞ (CSS) ---------- */
@@ -17,7 +28,12 @@
       padding: 0 20px;
     }
 
-    h1 { font-size: 32px; margin-bottom: 4px; }
+    /* Üst kısım: simge + isim + slogan yan yana */
+    .ust { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+    .logo { width: 56px; height: 56px; border-radius: 14px; }
+    h1 { font-size: 30px; margin: 0; letter-spacing: 2px; }
+    .slogan { margin: 2px 0 0; color: #8a6412; font-weight: 600; }
+
     h2 { font-size: 18px; margin: 32px 0 8px; }
     .alt-baslik { color: #777; margin-top: 0; }
 
@@ -37,11 +53,12 @@
       padding: 10px 16px;
       border: none;
       border-radius: 8px;
-      background: #2b6cb0;
+      background: #3a2c20;   /* urgan zemini: koyu toprak */
       color: white;
       cursor: pointer;
     }
-    button.yapildi { background: #2f855a; }
+    /* Yapılan gün altın olur, tıpkı simgedeki düğümler gibi */
+    button.yapildi { background: #d9a62e; color: #3a2c20; font-weight: 600; }
 
     .ozet { margin-top: 16px; color: #555; font-size: 16px; }
 
@@ -97,7 +114,14 @@
     Gerçek kayıtlarına dokunulmuyor. Sayfayı yenileyince test baştan başlar.
   </p>
 
-  <h1>Geri Dön</h1>
+  <div class="ust">
+    <img src="ikon-192.png" alt="" class="logo">
+    <div>
+      <h1>FFA</h1>
+      <p class="slogan">Düğüm at.</p>
+    </div>
+  </div>
+
   <p class="alt-baslik" id="hafta-yazisi">Bu haftanın spor günleri</p>
 
   <div class="gun">
