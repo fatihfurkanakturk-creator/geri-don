@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<!-- 1) Bu satır tarayıcıya "bu bir HTML sayfası" der. Her sayfa bununla başlar. -->
+<html lang="tr">
+
+<head>
+  <!-- 2) HEAD: Sayfanın görünmeyen ayarları burada durur. -->
+  <meta charset="UTF-8">
+  <!-- Türkçe karakterlerin (ş, ğ, ı) doğru görünmesini sağlar. -->
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Sayfanın telefonda küçülmeden, ekrana tam oturmasını sağlar. -->
+
+  <title>Geri Dön</title>
+  <!-- Tarayıcı sekmesinde görünen isim. -->
+
+  <style>
+    /* 3) CSS: Sayfanın GÖRÜNÜŞÜ. Renk, yazı tipi, boşluklar burada ayarlanır. */
+
+    body {
+      font-family: system-ui, sans-serif;  /* Bilgisayarın kendi yazı tipini kullan */
+      background: #f4f1ea;                  /* Arka plan rengi (açık bej) */
+      color: #222;                          /* Yazı rengi (koyu gri) */
+      max-width: 420px;                     /* Telefon genişliğinde kalsın */
+      margin: 40px auto;                    /* Ortala */
+      padding: 0 20px;
+    }
+
+    h1 { font-size: 32px; margin-bottom: 4px; }
+    .alt-baslik { color: #777; margin-top: 0; }
+
+    .gun {
+      background: white;
+      border-radius: 12px;      /* Köşeleri yuvarla */
+      padding: 16px 20px;
+      margin: 12px 0;
+      display: flex;            /* Gün adı solda, buton sağda */
+      justify-content: space-between;
+      align-items: center;
+      font-size: 20px;
+    }
+
+    button {
+      font-size: 16px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      background: #2b6cb0;
+      color: white;
+      cursor: pointer;
+    }
+
+    /* "yapildi" sınıfı eklenince buton yeşile döner (JavaScript ekliyor, aşağıya bak) */
+    button.yapildi { background: #2f855a; }
+  </style>
+</head>
+
+<body>
+  <!-- 4) BODY: Sayfada GÖRDÜĞÜN her şey burada. -->
+
+  <!-- ✏️ İLK GÖREVİN: Aşağıdaki başlığı değiştir, kaydet (Ctrl+S) ve tarayıcıyı yenile (F5). -->
+  <h1>Geri Dön</h1>
+  <p class="alt-baslik">Bu haftanın spor günleri</p>
+
+  <div class="gun">
+    <span>Salı</span>
+    <button onclick="isaretle(this)">Yaptım</button>
+  </div>
+
+  <div class="gun">
+    <span>Perşembe</span>
+    <button onclick="isaretle(this)">Yaptım</button>
+  </div>
+
+  <script>
+    // 5) JAVASCRIPT: Sayfanın DAVRANIŞI. Bir şeye tıklayınca ne olacağını söyler.
+
+    function isaretle(buton) {
+      buton.classList.toggle("yapildi");  // Butona "yapildi" sınıfını ekle ya da kaldır
+
+      if (buton.classList.contains("yapildi")) {
+        buton.textContent = "✓ Yapıldı";
+      } else {
+        buton.textContent = "Yaptım";
+      }
+    }
+
+    // Not: Şimdilik sayfayı yenileyince işaretler sıfırlanıyor.
+    // Kalıcı hale getirmek Faz 1'in ilk işi olacak.
+  </script>
+</body>
+
+</html>
